@@ -1,0 +1,524 @@
+{
+  "name": "Threat Intelligence Aggregator & Alert System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "threat-check",
+        "options": {}
+      },
+      "id": "c30ef9ce-7cd9-4cbc-9e33-0cad56214cf6",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        -608,
+        208
+      ],
+      "webhookId": "threat-check-webhook"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "options": {}
+      },
+      "id": "44172cb2-00ef-46ce-a8c1-9a91cba50009",
+      "name": "Extract Input Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        -400,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ip_address }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "id": "71cd0186-060c-4077-9482-d500268447c2"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "431a90ba-e934-4143-818a-b9c20f5eace5",
+      "name": "Has IP Address?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.abuseipdb.com/check/{{ $json.ip_address }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "abuseIpDbApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Key",
+              "value": "YOUR_ABUSEIPDB_API_KEY"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e370a47-1f93-4aa3-a9cd-54576d48c1de",
+      "name": "Check AbuseIPDB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -16,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.virustotal.com/api/v3/ip_addresses/{{ $json.ip_address }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-apikey",
+              "value": "YOUR_VIRUSTOTAL_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c33cae6-e4c8-4f03-9be3-39bae038ae2b",
+      "name": "Check VirusTotal IP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.domain }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0eb7a20-6647-483e-b2bb-df54826db593",
+      "name": "Has Domain?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.virustotal.com/api/v3/domains/{{ $json.domain }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-apikey",
+              "value": "YOUR_VIRUSTOTAL_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "451fba06-1b08-41aa-9aef-461b44c5b1a5",
+      "name": "Check VirusTotal Domain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.file_hash }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2a7b40d-59a5-4bba-93c6-c7ba41da95ec",
+      "name": "Has File Hash?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.virustotal.com/api/v3/files/{{ $json.file_hash }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-apikey",
+              "value": "YOUR_VIRUSTOTAL_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d7dc704-b39c-4fac-80dd-1c5e5963075e",
+      "name": "Check VirusTotal Hash",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        0,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "0b927945-1d24-40d6-b002-ce102371960d",
+      "name": "Merge All Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet threatScore = 0;\nlet threats = [];\nlet details = {};\n\n// Analyze results from all sources\nfor (const item of items) {\n  const data = item.json;\n  \n  // AbuseIPDB analysis\n  if (data.data?.abuseConfidenceScore) {\n    const score = data.data.abuseConfidenceScore;\n    threatScore += score;\n    if (score > 50) {\n      threats.push(`IP flagged by AbuseIPDB (confidence: ${score}%)`);\n    }\n    details.abuseipdb = {\n      score: score,\n      reports: data.data.totalReports,\n      country: data.data.countryCode\n    };\n  }\n  \n  // VirusTotal IP analysis\n  if (data.data?.attributes?.last_analysis_stats) {\n    const stats = data.data.attributes.last_analysis_stats;\n    const malicious = stats.malicious || 0;\n    const suspicious = stats.suspicious || 0;\n    \n    if (malicious > 0 || suspicious > 0) {\n      threatScore += (malicious * 10) + (suspicious * 5);\n      threats.push(`${malicious} security vendors flagged as malicious, ${suspicious} as suspicious`);\n    }\n    \n    details.virustotal_ip = {\n      malicious: malicious,\n      suspicious: suspicious,\n      harmless: stats.harmless,\n      undetected: stats.undetected\n    };\n  }\n  \n  // VirusTotal Domain analysis\n  if (data.data?.attributes?.last_analysis_results) {\n    const results = data.data.attributes.last_analysis_results;\n    const engines = Object.values(results);\n    const maliciousCount = engines.filter(e => e.category === 'malicious').length;\n    const suspiciousCount = engines.filter(e => e.category === 'suspicious').length;\n    \n    if (maliciousCount > 0 || suspiciousCount > 0) {\n      threatScore += (maliciousCount * 10) + (suspiciousCount * 5);\n      threats.push(`Domain: ${maliciousCount} flagged malicious, ${suspiciousCount} suspicious`);\n    }\n    \n    details.virustotal_domain = {\n      malicious: maliciousCount,\n      suspicious: suspiciousCount,\n      reputation: data.data.attributes.reputation\n    };\n  }\n  \n  // VirusTotal File Hash analysis\n  if (data.data?.attributes?.last_analysis_stats) {\n    const stats = data.data.attributes.last_analysis_stats;\n    const malicious = stats.malicious || 0;\n    \n    if (malicious > 0) {\n      threatScore += malicious * 15;\n      threats.push(`File hash detected as malicious by ${malicious} engines`);\n    }\n    \n    details.virustotal_file = {\n      malicious: malicious,\n      file_type: data.data.attributes.type_description,\n      size: data.data.attributes.size\n    };\n  }\n}\n\n// Determine threat level\nlet threatLevel = 'SAFE';\nlet color = 'green';\n\nif (threatScore > 100) {\n  threatLevel = 'CRITICAL';\n  color = 'red';\n} else if (threatScore > 50) {\n  threatLevel = 'HIGH';\n  color = 'orange';\n} else if (threatScore > 20) {\n  threatLevel = 'MEDIUM';\n  color = 'yellow';\n} else if (threatScore > 0) {\n  threatLevel = 'LOW';\n  color = 'blue';\n}\n\nconst originalInput = items[0].json;\n\nreturn [{\n  json: {\n    customer_id: originalInput.customer_id,\n    timestamp: new Date().toISOString(),\n    input: {\n      ip_address: originalInput.ip_address,\n      domain: originalInput.domain,\n      file_hash: originalInput.file_hash\n    },\n    threat_analysis: {\n      threat_level: threatLevel,\n      threat_score: threatScore,\n      color: color,\n      threats_found: threats,\n      details: details\n    },\n    recommendation: threatScore > 50 ? 'BLOCK IMMEDIATELY' : threatScore > 0 ? 'MONITOR CLOSELY' : 'SAFE TO PROCEED'\n  }\n}];"
+      },
+      "id": "ab86e671-c9ed-4077-adc3-1451b6727305",
+      "name": "Analyze Threat Level",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": ""
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.threat_analysis.threat_score }}",
+              "rightValue": "50",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f741e79f-3a60-4f2d-8a70-ded6544ab07d",
+      "name": "Is High Threat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        608,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "text": "=🚨 *{{ $json.threat_analysis.threat_level }} THREAT DETECTED* 🚨\n\n*Customer:* {{ $json.customer_id }}\n*Threat Score:* {{ $json.threat_analysis.threat_score }}\n*Recommendation:* {{ $json.recommendation }}\n\n*Details:*\n{{ $json.input.ip_address ? '• IP: ' + $json.input.ip_address : '' }}\n{{ $json.input.domain ? '• Domain: ' + $json.input.domain : '' }}\n{{ $json.input.file_hash ? '• File Hash: ' + $json.input.file_hash : '' }}\n\n*Threats Found:*\n{{ $json.threat_analysis.threats_found.map((t, i) => (i + 1) + '. ' + t).join('\\n') }}\n\n*Timestamp:* {{ $json.timestamp }}",
+        "otherOptions": {}
+      },
+      "id": "bda45096-5ee1-420c-8f46-433de7814242",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        112
+      ],
+      "webhookId": "8543902b-7c73-4514-ac2a-38397fcb6624"
+    },
+    {
+      "parameters": {
+        "operation": "sendEmail"
+      },
+      "id": "807bd5ef-95e5-4167-a564-d2dd4ae7aa72",
+      "name": "Send Email Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        208
+      ],
+      "webhookId": "9cc5a776-48df-4003-bec9-63700adb0ba0"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "184eb5e3-f959-41af-a8d1-d57030864d27",
+      "name": "Return Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        608,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=INSERT INTO threat_logs (customer_id, threat_level, threat_score, ip_address, domain, file_hash, threats_found, details, timestamp)\nVALUES (\n  '{{ $json.customer_id }}',\n  '{{ $json.threat_analysis.threat_level }}',\n  {{ $json.threat_analysis.threat_score }},\n  '{{ $json.input.ip_address }}',\n  '{{ $json.input.domain }}',\n  '{{ $json.input.file_hash }}',\n  '{{ JSON.stringify($json.threat_analysis.threats_found) }}',\n  '{{ JSON.stringify($json.threat_analysis.details) }}',\n  '{{ $json.timestamp }}'\n);",
+        "options": {}
+      },
+      "id": "0259af81-4af0-489e-8c13-358cc50d0651",
+      "name": "Log to Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Input Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Input Data": {
+      "main": [
+        [
+          {
+            "node": "Has IP Address?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has Domain?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has File Hash?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has IP Address?": {
+      "main": [
+        [
+          {
+            "node": "Check AbuseIPDB",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check VirusTotal IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Domain?": {
+      "main": [
+        [
+          {
+            "node": "Check VirusTotal Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has File Hash?": {
+      "main": [
+        [
+          {
+            "node": "Check VirusTotal Hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AbuseIPDB": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check VirusTotal IP": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check VirusTotal Domain": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check VirusTotal Hash": {
+      "main": [
+        [
+          {
+            "node": "Merge All Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Results": {
+      "main": [
+        [
+          {
+            "node": "Analyze Threat Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Threat Level": {
+      "main": [
+        [
+          {
+            "node": "Is High Threat?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Return Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is High Threat?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2a1baf9c-a35d-4383-a72e-72a32a54c19f",
+  "meta": {
+    "instanceId": "eb9fbe22359119c0aeb91a1f6d01a6d000489e2a1ac74affe250c03032f08ecf"
+  },
+  "id": "z8JjdKrP2za9Kstz",
+  "tags": []
+}
